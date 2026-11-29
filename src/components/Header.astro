@@ -1,0 +1,85 @@
+---
+import PixelIcon from './PixelIcon.astro';
+import { nav, quoteHref } from '../site';
+interface Props { transparent?: boolean; }
+const { transparent = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<header class:list={['site-header', { transparent }]} data-header>
+  <div class="container bar">
+    <a class="brand" href="/" aria-label="סינקרו - דף הבית">
+      <img src="/assets/syncro-logo.svg" alt="Syncro" width="124" height="28" />
+    </a>
+    <nav class="desk" aria-label="ניווט ראשי">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="btn btn-primary btn-sm cta" href={quoteHref}>בקשת הצעת מחיר</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="תפריט" data-menu-btn>
+      <PixelIcon name="menu" size={24} class="ic-open" />
+      <PixelIcon name="close" size={24} class="ic-close" />
+    </button>
+  </div>
+  <div class="sheet" id="mobile-menu" hidden data-menu>
+    <nav aria-label="ניווט ראשי - מובייל">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="btn btn-primary btn-block" href={quoteHref}>בקשת הצעת מחיר</a>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; inset-block-start: 0; z-index: 50; background: var(--night-navy); color: var(--pure-white); border-block-end: 1px solid rgba(255,255,255,.08); }
+  .site-header.transparent { position: absolute; inset-inline: 0; background: transparent; border-color: transparent; }
+  .bar { display: flex; align-items: center; gap: 16px; height: var(--header-h); }
+  .brand { display: inline-flex; align-items: center; flex: none; }
+  .brand img { height: 26px; width: auto; }
+  .desk { display: none; flex: 1; }
+  .desk ul { display: flex; align-items: center; gap: 28px; justify-content: center; }
+  .desk a { font-size: 16px; font-weight: 500; color: var(--navy-200); padding-block: 6px; border-block-end: 2px solid transparent; }
+  .desk a:hover { color: var(--pure-white); }
+  .desk a[aria-current="page"] { color: var(--pure-white); border-color: var(--syncro-amber); }
+  .cta { margin-inline-start: auto; }
+  .menu-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--pure-white); flex: none; }
+  .menu-btn[aria-expanded="true"] :global(.ic-open), .menu-btn[aria-expanded="false"] :global(.ic-close) { display: none; }
+  .sheet { position: fixed; inset: var(--header-h) 0 0 0; background: var(--night-navy); padding: 24px var(--gutter) 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; overflow: auto; }
+  .sheet[hidden] { display: none; }
+  .sheet ul { display: flex; flex-direction: column; }
+  .sheet a:not(.btn) { display: flex; align-items: center; min-height: 56px; font-size: 22px; font-weight: 600; color: var(--pure-white); border-block-end: 1px solid rgba(255,255,255,.08); }
+  .sheet a[aria-current="page"]:not(.btn) { color: var(--amber-400); }
+  @media (min-width: 900px) {
+    .desk { display: block; }
+    .menu-btn, .sheet { display: none; }
+    .cta { margin-inline-start: 0; }
+    .brand img { height: 28px; }
+  }
+  @media (max-width: 899px) { .cta { display: none; } }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (btn && menu) {
+    const m = menu;
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      m.hidden = !open;
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      header?.classList.toggle('menu-open', open);
+    };
+    btn.addEventListener('click', () => set(!!m.hidden));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) set(false); });
+    window.matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches) set(false); });
+  }
+</script>
+<style is:global>
+  .site-header.transparent.menu-open { background: var(--night-navy); }
+</style>

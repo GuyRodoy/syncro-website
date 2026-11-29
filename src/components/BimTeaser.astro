@@ -1,0 +1,96 @@
+---
+import PixelIcon from './PixelIcon.astro';
+/* "This is how we work" - today / with Syncro toggle + 3 real numbers from the field. */
+const today = {
+  title: 'היום',
+  lines: [
+    'כל יועץ מתכנן בקובץ משלו. ההתנגשויות מתגלות באתר.',
+    'כתב הכמויות הוא הערכה. הפער מתגלה בחשבון הסופי.',
+    'חשבון הקבלן נבדק מול הנייר, לא מול מה שבוצע.',
+  ],
+};
+const syncro = {
+  title: 'עם סינקרו',
+  lines: [
+    'כל התכנון במודל אחד. ההתנגשויות נתפסות במסך.',
+    'הכמויות נמדדות מהמודל. הפער נסגר לפני המכרז.',
+    'כל חשבון חלקי מאומת מול הכמות שבוצעה בפועל.',
+  ],
+};
+const numbers = [
+  { n: '1,000,000', unit: '₪', what: 'פער בכמות כלונסאות שנתפס במודל' },
+  { n: '300,000', unit: '₪', what: 'פער בכבלי חשמל' },
+  { n: '2,000', unit: 'מ"ר', what: 'טיח שנשמטו מכתב הכמויות' },
+];
+---
+<section class="section on-dark bim" id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="label">HOW WE WORK</span>
+      <h2>המודל בודק את התכנון לפני שהקבלן מגלה את הטעות</h2>
+    </div>
+    <div class="toggle-wrap">
+      <div class="switch" role="tablist" aria-label="היום לעומת עם סינקרו" data-switch>
+        <button role="tab" id="tab-today" aria-selected="true" aria-controls="pane-today" data-tab="today">היום</button>
+        <button role="tab" id="tab-syncro" aria-selected="false" aria-controls="pane-syncro" data-tab="syncro" tabindex="-1">עם סינקרו</button>
+      </div>
+      <div class="panes">
+        <div class="pane is-on" role="tabpanel" id="pane-today" aria-labelledby="tab-today" data-pane="today">
+          <ul>{today.lines.map((l) => <li><PixelIcon name="warn" size={16} class="ic warn" />{l}</li>)}</ul>
+        </div>
+        <div class="pane" role="tabpanel" id="pane-syncro" aria-labelledby="tab-syncro" data-pane="syncro" hidden>
+          <ul>{syncro.lines.map((l) => <li><PixelIcon name="check" size={16} class="ic ok" />{l}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+    <ul class="numbers grid grid-3">
+      {numbers.map((x) => (
+        <li>
+          <span class="big"><span class="num">{x.n}</span> <span class="unit">{x.unit}</span></span>
+          <span class="what">{x.what}</span>
+        </li>
+      ))}
+    </ul>
+    <a class="btn btn-ghost" href="/bim">איך זה עובד<PixelIcon name="arrow" size={18} /></a>
+  </div>
+</section>
+
+<style>
+  .toggle-wrap { display: flex; flex-direction: column; gap: 20px; margin-block-end: 48px; }
+  .switch { display: inline-grid; grid-template-columns: 1fr 1fr; border: 1px solid rgba(255,255,255,.2); padding: 4px; gap: 4px; align-self: start; width: 100%; max-width: 360px; }
+  .switch button { min-height: 44px; padding: 8px 18px; font-weight: 600; color: var(--navy-200); transition: background 160ms var(--ease), color 160ms var(--ease); }
+  .switch button[aria-selected="true"] { background: var(--syncro-amber); color: var(--night-navy); }
+  .pane ul { display: flex; flex-direction: column; gap: 12px; max-width: 60ch; }
+  .pane li { display: flex; gap: 12px; align-items: flex-start; font-size: 18px; line-height: 1.5; }
+  .pane .ic { margin-block-start: 7px; }
+  .pane .warn { color: var(--navy-300); }
+  .pane .ok { color: var(--amber-400); }
+  .pane { animation: fadein 220ms var(--ease); }
+  .pane[hidden] { display: none; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .numbers { margin-block-end: 36px; }
+  .numbers li { display: flex; flex-direction: column; gap: 6px; padding-block: 16px; border-block-start: 1px solid rgba(255,255,255,.14); }
+  .big { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--pure-white); letter-spacing: -0.01em; }
+  .unit { font-size: 20px; font-weight: 500; color: var(--amber-400); }
+  .what { color: var(--navy-200); }
+  @media (min-width: 768px) { .big { font-size: 40px; } }
+</style>
+
+<script>
+  const sw = document.querySelector<HTMLElement>('[data-switch]');
+  if (sw) {
+    const tabs = Array.from(sw.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    const panes = Array.from(document.querySelectorAll<HTMLElement>('[data-pane]'));
+    const select = (name: string) => {
+      tabs.forEach((t) => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      panes.forEach((p) => { p.hidden = p.dataset.pane !== name; });
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.tab!)));
+    sw.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      const next = tabs[(i + 1) % tabs.length];
+      select(next.dataset.tab!); next.focus();
+    });
+  }
+</script>

@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { categoryLabels, serviceLabels, statusLabels } from '../content.config';
+interface Props { project: CollectionEntry<'projects'>; large?: boolean; }
+const { project, large = false } = Astro.props;
+const d = project.data;
+const client = d.clientPublic ? d.client : (d.clientGeneric ?? 'יזם פרטי');
+const svc = d.services.filter((s) => s !== 'bim').map((s) => serviceLabels[s]).join(' + ');
+---
+<a class:list={['pcard', { large }]} href={`/projects/${project.id}`}>
+  <div class="media">
+    {d.heroVideo ? (
+      <video src={d.heroVideo} poster={d.heroPoster?.src} muted loop playsinline autoplay preload="metadata" width="1600" height="1000"></video>
+    ) : d.hero ? (
+      <Image src={d.hero} alt={d.title} widths={[480, 800, 1200]} sizes={large ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 33vw, 100vw'} loading="lazy" />
+    ) : (
+      <div class="ph"><span>{d.title}</span></div>
+    )}
+    <span class="status-tag">{statusLabels[d.status]}</span>
+  </div>
+  <div class="body">
+    <h3>{d.title}</h3>
+    <p class="meta">{client} · {d.location}</p>
+    <ul class="tags">
+      <li>{categoryLabels[d.category]}</li>
+      {svc && <li>{svc}</li>}
+      {d.bim && <li class="bim"><bdi>BIM</bdi></li>}
+    </ul>
+  </div>
+</a>
+
+<style>
+  .pcard { display: flex; flex-direction: column; background: var(--pure-white); border: 1px solid rgba(13,27,42,.1); border-radius: var(--radius); overflow: hidden; transition: border-color 160ms var(--ease), transform 160ms var(--ease); }
+  .pcard:hover { border-color: var(--navy-300); }
+  .media { position: relative; aspect-ratio: 16 / 10; background: var(--night-navy); overflow: hidden; }
+  .media :global(img), .media video { width: 100%; height: 100%; object-fit: cover; transition: opacity 300ms var(--ease); }
+  .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--navy-300); font-size: 14px; letter-spacing: .04em; background: repeating-linear-gradient(45deg, var(--night-navy) 0 14px, var(--navy-700) 14px 15px); }
+  .status-tag { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; font-size: 12px; font-weight: 600; padding: 4px 8px; background: rgba(7,23,35,.85); color: var(--pure-white); border: 1px solid rgba(255,255,255,.18); }
+  .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .meta { color: var(--navy-500); font-size: 15px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 4px; }
+  .tags li { font-size: 13px; font-weight: 500; color: var(--navy-700); border: 1px solid rgba(13,27,42,.18); padding: 2px 8px; }
+  .tags .bim { color: var(--amber-600); border-color: var(--syncro-amber); }
+  .large h3 { font-size: 22px; }
+</style>

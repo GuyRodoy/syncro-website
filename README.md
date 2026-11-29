@@ -1,7 +1,15 @@
 # syncro.co.il
 
-Static website for Syncro (a TalGuy Group company). Currently serving the "under maintenance" holding page.
+Static site for Syncro (סינקרו), built with Astro and deployed to GitHub Pages.
 
-- `index.html` — holding page (RTL Hebrew, Syncro design tokens, animated hero)
-- `assets/syncro-building.js` — canvas web component `<syncro-building progress="0..1">` used by the hero loop
-- `CNAME` — custom domain for GitHub Pages
+- Maintenance guide (adding projects, video, brand rules, RTL rules): see [CLAUDE.md](CLAUDE.md)
+- Open items from Guy: [BUILD-TODO.md](BUILD-TODO.md)
+- Media still needed: [MEDIA-CHECKLIST.md](MEDIA-CHECKLIST.md)
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # dist/
+```
+
+Deploys on push to `main` via `.github/workflows/deploy.yml` (Pages source: GitHub Actions).

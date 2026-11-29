@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import BimTeaser from '../components/BimTeaser.astro';
+import { getCollection } from 'astro:content';
+import { site, quoteHref } from '../site';
+
+const featured = (await getCollection('projects', ({ data }) => data.featured && !data.draft))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+const services = [
+  { icon: 'manage', title: 'ניהול פרויקטים', line: 'מהתכנון ועד המסירה: יועצים, היתר, מכרז, חוזים, תקציב ולו"ז.', href: '/services#management' },
+  { icon: 'supervise', title: 'פיקוח בנייה', line: 'נוכחות באתר, בקרת איכות, יומני עבודה, אישור חשבונות מול כמויות שבוצעו.', href: '/services#supervision' },
+  { icon: 'bim', title: 'שירותי BIM', line: 'מידול, בדיקות מודל, כתבי כמויות מהמודל ואימות חשבונות.', href: '/services#bim' },
+] as const;
+
+/* [TODO 3] client logos - pending approval per client. Text-only until files + permission arrive. */
+const clients = ['ביג', 'מגה אור', 'החברה הממשלתית לתיירות', 'המרכז הרפואי זיו', 'בירמן', 'מצר תעשיות'];
+---
+<Base
+  title="בית"
+  description="סינקרו - חברת ניהול פרויקטים, פיקוח בנייה ושירותי BIM מקבוצת טלגיא. כל פרויקט מנוהל על בסיס מודל BIM: תכנון, היתר ומכרז, ביצוע ומסירה."
+  transparentHeader
+  bodyClass="home"
+>
+  <Hero />
+
+  <!-- Syncro in 3 lines -->
+  <section class="section intro" id="intro">
+    <div class="container">
+      <span class="label">WHAT WE DO</span>
+      <ul class="grid grid-3 three">
+        {services.map((s) => (
+          <li>
+            <PixelIcon name={s.icon} size={32} class="ic" />
+            <h2 class="h3">{s.title}</h2>
+            <p>{s.line}</p>
+            <a class="more" href={s.href}>עוד<PixelIcon name="arrow" size={16} /></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Featured projects -->
+  <section class="section projects">
+    <div class="container">
+      <div class="section-head">
+        <span class="label">SELECTED PROJECTS</span>
+        <h2>פרויקטים נבחרים</h2>
+      </div>
+      <div class="grid grid-2">
+        {featured.map((p) => <ProjectCard project={p} large />)}
+      </div>
+      <div class="foot">
+        <a class="btn btn-ghost" href="/projects">לכל הפרויקטים<PixelIcon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <BimTeaser />
+
+  <!-- [TODO 7] "סינקרו במספרים" - omitted for now (Guy, 2026-11-29). Re-enable when the numbers are approved. -->
+
+  <!-- Clients -->
+  <section class="section clients">
+    <div class="container">
+      <span class="label">CLIENTS</span>
+      <ul class="logos">
+        {clients.map((c) => <li>{c}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Closing CTA -->
+  <section class="section on-dark cta">
+    <div class="container">
+      <h2>יש לכם פרויקט? נחזור עם הצעה מדויקת</h2>
+      <p class="muted">שאלון קצר, ותוך יום עסקים חוזרים אליכם עם הצעה או עם שאלות השלמה.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={quoteHref}><PixelIcon name="doc" size={18} />לשאלון הצעת המחיר</a>
+        <a class="btn btn-ghost" href={site.whatsappUrl} target="_blank" rel="noopener"><PixelIcon name="whatsapp" size={18} />וואטסאפ</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro .label { display: block; margin-block-end: 24px; }
+  .three li { display: flex; flex-direction: column; gap: 10px; padding-block: 8px; }
+  .three .ic { color: var(--syncro-amber); margin-block-end: 6px; }
+  .three p { color: var(--navy-500); max-width: 36ch; }
+  .three .more { margin-block-start: 4px; }
+  @media (max-width: 767px) { .three li + li { border-block-start: 1px solid rgba(13,27,42,.1); padding-block-start: 24px; } }
+
+  .projects .foot { margin-block-start: 32px; }
+
+  .clients .label { display: block; margin-block-end: 20px; }
+  .logos { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+  .logos li { font-weight: 600; font-size: 18px; color: var(--navy-300); letter-spacing: .01em; }
+
+  .cta h2 { max-width: 24ch; }
+  .cta p { margin-block: 14px 28px; max-width: 48ch; }
+  .cta .actions { display: flex; flex-direction: column; gap: 12px; }
+  @media (min-width: 768px) { .cta .actions { flex-direction: row; } .cta .btn { min-width: 220px; } }
+</style>
