@@ -1,0 +1,17 @@
+---
+import PixelIcon from './PixelIcon.astro';
+import { site, quoteHref } from '../site';
+/* Sticky bottom bar on mobile: WhatsApp + quote. Hidden while the home hero is on screen (see Hero.astro). */
+---
+<div class="mobile-bar" data-mobile-bar>
+  <a class="btn btn-ghost" href={site.whatsappUrl} target="_blank" rel="noopener"><PixelIcon name="whatsapp" size={20} />וואטסאפ</a>
+  <a class="btn btn-primary" href={quoteHref}><PixelIcon name="doc" size={20} />הצעת מחיר</a>
+</div>
+
+<style>
+  .mobile-bar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 40; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(13,27,42,.96); border-block-start: 1px solid rgba(255,255,255,.1); transition: transform 200ms var(--ease); }
+  .mobile-bar .btn { min-height: 44px; padding-inline: 12px; font-size: 15px; }
+  .mobile-bar .btn-ghost { border-color: var(--navy-500); color: var(--pure-white); }
+  .mobile-bar.is-hidden { transform: translateY(110%); }
+  @media (min-width: 768px) { .mobile-bar { display: none; } }
+</style>
